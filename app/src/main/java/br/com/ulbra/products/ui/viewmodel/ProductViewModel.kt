@@ -1,25 +1,48 @@
 package br.com.ulbra.products.ui.viewmodel
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import br.com.ulbra.products.data.ProdutoRepository
+import br.com.ulbra.products.data.local.AppDatabase
 import br.com.ulbra.products.model.Product
+import kotlinx.coroutines.launch
 
-class ProductViewModel : ViewModel() {
+class ProductViewModel(
+    application: Application
+) : AndroidViewModel(application) {
 
-    private val _products = MutableLiveData<List<Product>>()
+    private val database = AppDatabase.getDatabase(application)
 
-    val products: LiveData<List<Product>> = _products
-    val repository = ProdutoRepository()
+    private val repository = ProdutoRepository(
+        database.productDao()
+    )
 
-    fun getProducts() {
-        _products.value = repository.getProdutos()
+    val products: LiveData<List<Product>> = repository.products
+
+    fun insertProduct(name: String, price: Double) {
+        viewModelScope.launch {
+            val product = Product(
+                name = name,
+                price = price
+            )
+
+            repository.insertProduct(product)
+        }
     }
 
-    fun insertProduct() {
-        val lista = repository.getProdutos().toMutableList()
-        lista.add(0, Product(99, "teste", 10.0))
-        _products.value = lista
+    fun deleteProduct(product: Product) {
+        viewModelScope.launch {
+            repository.deleteProductById(product.id)
+        }
+    }
+
+    fun deleteAllProducts() {
+        viewModelScope.launch {
+            repository.deleteAllProducts()
+        }
     }
 }

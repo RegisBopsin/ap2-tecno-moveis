@@ -3,17 +3,21 @@ package br.com.ulbra.products
 import android.os.Build
 import android.os.Bundle
 import android.widget.Button
+import android.widget.EditText
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import br.com.ulbra.products.model.Product
 import br.com.ulbra.products.ui.ProductAdapter
 import br.com.ulbra.products.ui.viewmodel.ProductViewModel
 
 class MainActivity : AppCompatActivity() {
 
     private val viewModel: ProductViewModel by viewModels()
+    private lateinit var adapter: ProductAdapter
 
     @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,32 +25,38 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        /// ESTOU PEGANDO MINHA LISTA E DIZENDO QUE VAI TER ALGM ADAPTANDO OS DADOS PRA ELA APRESENTAR
-        val recycler = findViewById<RecyclerView>(R.id.recycler)
-        val adapter = ProductAdapter()
-
-        recycler.adapter = adapter
-
-        viewModel.getProducts()
-
-        viewModel.products.observe(this) {
-            adapter.submitList(it)
+        adapter = ProductAdapter { product ->
+            viewModel.deleteProduct(product)
         }
 
-        val btn = findViewById<Button>(R.id.btnRemove)
+        val btn = findViewById<Button>(R.id.buttonAddProduct)
+        val editPrice = findViewById<EditText>(R.id.editProductPrice)
+        val editName = findViewById<EditText>(R.id.editProductName)
 
         btn.setOnClickListener {
-            viewModel.insertProduct()
+
+            val price = editPrice.text.toString().toDouble()
+            val name = editName.text.toString()
+
+            viewModel.insertProduct(
+                price = price,
+                name = name
+            )
         }
 
-        println("Rotate")
+        setupRecyclerView()
+        initViewModel()
     }
 
-    override fun onStop() {
-        super.onStop()
+    private fun setupRecyclerView() {
+        val recycler = findViewById<RecyclerView>(R.id.recycler)
+
+        recycler.adapter = adapter
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
+    private fun initViewModel() {
+        viewModel.products.observe(this) { products ->
+            adapter.submitList(products)
+        }
     }
 }

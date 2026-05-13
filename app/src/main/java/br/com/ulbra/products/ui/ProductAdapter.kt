@@ -4,6 +4,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -11,10 +12,14 @@ import androidx.recyclerview.widget.RecyclerView
 import br.com.ulbra.products.R
 import br.com.ulbra.products.model.Product
 
-class ProductAdapter(var totalViewHolder: Int = 0, var totalBind: Int = 0) :
-    ListAdapter<Product, ProductAdapter.ProductViewHolder>(ProductDiffCallback()) {
+class ProductAdapter(
+    private val onDeleteClick: (Product) -> Unit,
+) : ListAdapter<Product, ProductAdapter.ProductViewHolder>(ProductDiffCallback()) {
 
-    class ProductViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    class ProductViewHolder(
+        itemView: View,
+        private val onDeleteClick: (Product) -> Unit
+    ) : RecyclerView.ViewHolder(itemView) {
 
         private val textProductName: TextView =
             itemView.findViewById(R.id.textProductName)
@@ -22,9 +27,16 @@ class ProductAdapter(var totalViewHolder: Int = 0, var totalBind: Int = 0) :
         private val textProductPrice: TextView =
             itemView.findViewById(R.id.textProductPrice)
 
+        private val buttonDeleteProduct: Button =
+            itemView.findViewById(R.id.buttonDeleteProduct)
+
         fun bind(product: Product) {
             textProductName.text = product.name
             textProductPrice.text = "R$ %.2f".format(product.price)
+
+            buttonDeleteProduct.setOnClickListener {
+                onDeleteClick(product)
+            }
         }
     }
 
@@ -33,19 +45,16 @@ class ProductAdapter(var totalViewHolder: Int = 0, var totalBind: Int = 0) :
         viewType: Int
     ): ProductViewHolder {
 
-        Log.i("CreateViewHolder", (totalViewHolder++).toString())
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.product_item, parent, false)
 
-        return ProductViewHolder(view)
+        return ProductViewHolder(view, onDeleteClick)
     }
 
     override fun onBindViewHolder(
         holder: ProductViewHolder,
         position: Int
     ) {
-        Log.i("Binding", (totalBind++).toString())
-
         holder.bind(getItem(position))
     }
 }
