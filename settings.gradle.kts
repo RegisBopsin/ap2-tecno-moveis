@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "br.com.ulbra.products"
+rootProject.name = "br.com.ulbra.contacts"
 include(":app")
  

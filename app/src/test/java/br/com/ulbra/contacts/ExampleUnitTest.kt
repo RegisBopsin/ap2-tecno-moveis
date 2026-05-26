@@ -1,4 +1,4 @@
-package br.com.ulbra.products
+package br.com.ulbra.contacts
 
 import org.junit.Test
 
